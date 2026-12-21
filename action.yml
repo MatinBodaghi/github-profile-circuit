@@ -1,0 +1,71 @@
+name: "pcb-contrib"
+description: "Generate minimal PCB-style GitHub contribution SVGs (dark & light) with zero external servers."
+author: "MatinBodaghi"
+branding:
+  icon: "cpu"
+  color: "yellow"
+
+inputs:
+  username:
+    description: "GitHub username to render"
+    required: false
+    default: ${{ github.repository_owner }}
+  github_token:
+    description: "GitHub token (use a PAT with read:user if you want private contributions included)"
+    required: false
+    default: ${{ github.token }}
+  dark_theme:
+    description: "Dark SVG theme (matte-black, fr4-green, osh-purple, solder-blue, silk-cream)"
+    required: false
+    default: "matte-black"
+  light_theme:
+    description: "Light SVG theme (silk-cream, matte-black, fr4-green, osh-purple, solder-blue)"
+    required: false
+    default: "silk-cream"
+  out_dark:
+    description: "Output path for dark SVG"
+    required: false
+    default: "dist/pcb-dark.svg"
+  out_light:
+    description: "Output path for light SVG"
+    required: false
+    default: "dist/pcb-light.svg"
+  show_mcu:
+    description: "Render the left QFP microcontroller chip (U1)"
+    required: false
+    default: "true"
+  chip_label:
+    description: "Short text printed on chip U1 (defaults to username)"
+    required: false
+    default: ""
+  animate:
+    description: "Enable subtle CSS signal pulse along the longest streak & bus traces"
+    required: false
+    default: "true"
+  show_stats_footer:
+    description: "Show active days and longest streak on the bottom left"
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Generate PCB contribution SVGs
+      shell: bash
+      env:
+        PCB_TOKEN: ${{ inputs.github_token }}
+        PCB_USERNAME: ${{ inputs.username }}
+        PCB_DARK_THEME: ${{ inputs.dark_theme }}
+        PCB_LIGHT_THEME: ${{ inputs.light_theme }}
+        PCB_OUT_DARK: ${{ inputs.out_dark }}
+        PCB_OUT_LIGHT: ${{ inputs.out_light }}
+        PCB_SHOW_MCU: ${{ inputs.show_mcu }}
+        PCB_CHIP_LABEL: ${{ inputs.chip_label }}
+        PCB_ANIMATE: ${{ inputs.animate }}
+        PCB_SHOW_STATS_FOOTER: ${{ inputs.show_stats_footer }}
+      run: python3 "${{ github.action_path }}/pcb_contrib.py"

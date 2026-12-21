@@ -1,0 +1,115 @@
+# pcb-contrib
+
+Minimal, zero-server **PCB-style GitHub contribution graph** generator powered by Python's standard library and GitHub Actions.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./dist/pcb-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./dist/pcb-light.svg" />
+  <img alt="pcb-contrib live demo" src="./dist/pcb-dark.svg" />
+</picture>
+
+## Why pcb-contrib?
+
+- **Clean & readable at a glance:** empty days render as bare PCB vias, levels 1–2 as two-terminal SMD pads, and levels 3–4 as circular ENIG pads — connected by copper traces.
+- **Optional `U1` QFP chip** on the left routing 7 bus traces into the 53×7 array, with customizable `chip_label`.
+- **Subtle signal pulse** flowing along your **longest contribution streak** (respects `prefers-reduced-motion` and can be disabled).
+- **Zero external servers:** outputs `pcb-dark.svg` and `pcb-light.svg` directly inside your repository using Python 3 stdlib only.
+
+---
+
+## Quick Start (30 seconds)
+
+### 1. Add `.github/workflows/pcb-contrib.yml` to your profile repo (`username/username`)
+
+```yaml
+name: Update PCB Contribution Graph
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pcb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: MatinBodaghi/pcb-contrib@v1
+        with:
+          username: ${{ github.repository_owner }}
+          chip_label: ${{ github.repository_owner }}
+          # Optional: add a PAT secret with `read:user` to include private contributions
+          # github_token: ${{ secrets.PCB_TOKEN }}
+
+      - name: Commit generated SVGs
+        run: |
+          if git diff --quiet dist/; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/
+          git commit -m "chore: update PCB contribution graph"
+          git push
+```
+
+### 2. Embed in your `README.md`
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./dist/pcb-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./dist/pcb-light.svg" />
+  <img alt="PCB contribution graph" src="./dist/pcb-dark.svg" />
+</picture>
+```
+
+---
+
+## Inputs
+
+| Input | Default | Description |
+| :--- | :--- | :--- |
+| `username` | `github.repository_owner` | GitHub username to fetch |
+| `github_token` | `github.token` | Token for GraphQL API (use a PAT with `read:user` for private contributions) |
+| `dark_theme` | `matte-black` | `matte-black`, `fr4-green`, `osh-purple`, `solder-blue`, `silk-cream` |
+| `light_theme` | `silk-cream` | `silk-cream`, `matte-black`, `fr4-green`, `osh-purple`, `solder-blue` |
+| `out_dark` | `dist/pcb-dark.svg` | Output path for the dark SVG |
+| `out_light` | `dist/pcb-light.svg` | Output path for the light SVG |
+| `show_mcu` | `true` | Render the left `U1` QFP chip and 7 bus traces |
+| `chip_label` | `username` | Short text printed on chip `U1` (max 10 chars) |
+| `animate` | `true` | Subtle CSS signal pulse along the longest streak & bus traces |
+| `show_stats_footer` | `true` | Display `active days · longest streak` on bottom left |
+
+---
+
+## Built-in Themes
+
+**`fr4-green`**
+![fr4-green theme](./dist/pcb-fr4-green.svg)
+
+**`osh-purple`**
+![osh-purple theme](./dist/pcb-osh-purple.svg)
+
+**`solder-blue`**
+![solder-blue theme](./dist/pcb-solder-blue.svg)
+
+---
+
+## Local Usage
+
+```bash
+export GITHUB_TOKEN=ghp_your_token
+python3 pcb_contrib.py --username YOUR_USERNAME --chip-label DEV
+```
+
+Or test offline from a saved GraphQL response:
+
+```bash
+python3 pcb_contrib.py --username demo --input-json calendar.json --show-mcu false
+```
+
+## License
+
+[MIT](LICENSE) — Built by [Matin Bodaghi](https://github.com/MatinBodaghi).
