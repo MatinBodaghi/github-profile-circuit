@@ -160,7 +160,7 @@ def _graphql_post(query: str, variables: dict[str, Any], token: str, retries: in
         "Content-Type": "application/json",
         "Accept": "application/json",
         "Accept-Encoding": "gzip",
-        "User-Agent": "pcb-contrib-action/1.0",
+        "User-Agent": "github-profile-circuit/1.0",
         "Connection": "close",
     }
     last_exc: Exception | None = None

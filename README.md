@@ -1,14 +1,16 @@
-# pcb-contrib
+# GitHub Profile Circuit
 
-Minimal, zero-server **PCB-style GitHub contribution graph** generator powered by Python's standard library and GitHub Actions.
+**Every commit leaves a trace.**
+
+⚡ Turn your GitHub contribution graph into an animated printed circuit board.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./dist/pcb-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./dist/pcb-light.svg" />
-  <img alt="pcb-contrib live demo" src="./dist/pcb-dark.svg" />
+  <img alt="GitHub Profile Circuit live demo" src="./dist/pcb-dark.svg" />
 </picture>
 
-## Why pcb-contrib?
+## Why GitHub Profile Circuit?
 
 - **Clean & readable at a glance:** empty days render as bare PCB vias, levels 1–2 as two-terminal SMD pads, and levels 3–4 as circular ENIG pads — connected by copper traces.
 - **Optional `U1` QFP chip** on the left routing 7 bus traces into the 53×7 array, with customizable `chip_label`.
@@ -19,7 +21,7 @@ Minimal, zero-server **PCB-style GitHub contribution graph** generator powered b
 
 ## Quick Start (30 seconds)
 
-### 1. Add `.github/workflows/pcb-contrib.yml` to your profile repo (`username/username`)
+### 1. Add `.github/workflows/github-profile-circuit.yml` to your profile repo (`username/username`)
 
 ```yaml
 name: Update PCB Contribution Graph
@@ -38,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: MatinBodaghi/pcb-contrib@v1
+      - uses: MatinBodaghi/github-profile-circuit@v1
         with:
           username: ${{ github.repository_owner }}
           chip_label: ${{ github.repository_owner }}
@@ -47,10 +49,10 @@ jobs:
 
       - name: Commit generated SVGs
         run: |
-          if git diff --quiet dist/; then exit 0; fi
+          git add dist/pcb-dark.svg dist/pcb-light.svg
+          if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist/
           git commit -m "chore: update PCB contribution graph"
           git push
 ```

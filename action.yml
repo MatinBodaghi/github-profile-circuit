@@ -1,5 +1,5 @@
-name: "pcb-contrib"
-description: "Generate minimal PCB-style GitHub contribution SVGs (dark & light) with zero external servers."
+name: "GitHub Profile Circuit"
+description: "Turn your GitHub contribution graph into an animated printed circuit board with dark and light SVGs."
 author: "MatinBodaghi"
 branding:
   icon: "cpu"
