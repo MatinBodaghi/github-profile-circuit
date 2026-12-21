@@ -2,7 +2,7 @@
 
 **Every commit leaves a trace.**
 
-⚡ Turn your GitHub contribution graph into an animated printed circuit board.
+Turn your GitHub contribution graph into an animated printed circuit board.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./dist/pcb-dark.svg" />
