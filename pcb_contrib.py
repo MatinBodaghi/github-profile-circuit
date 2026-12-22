@@ -277,21 +277,35 @@ def _format_chip_lines(label: str, year: str) -> tuple[str, str]:
     return cleaned.upper(), year
 
 
-def _build_streak_pulse_path(
-    cells: list[tuple[int, int]],
+def _build_horizontal_pulse_path(
+    row: int,
+    num_weeks: int,
     ox: float,
     oy: float,
     step: float,
     cell: float,
+    *,
+    show_mcu: bool,
+    mcu_x: float,
+    mcu_y: float,
+    mcu_size: float,
 ) -> str:
-    if len(cells) < 2:
-        return ""
-    pts = []
-    for c, r in cells:
-        x = ox + c * step + cell / 2
-        y = oy + r * step + cell / 2
-        pts.append(f"{'M' if not pts else 'L'}{x:.1f},{y:.1f}")
-    return " ".join(pts)
+    y_row = oy + row * step + cell / 2
+    x_end = ox + max(num_weeks - 1, 0) * step + cell / 2
+    if not show_mcu:
+        x_start = ox + cell / 2
+        return f"M {x_start:.1f} {y_row:.1f} L {x_end:.1f} {y_row:.1f}"
+
+    y_pin = mcu_y + 11 + row * 11
+    x_pin = mcu_x + mcu_size + 7
+    if abs(y_row - y_pin) < 0.1:
+        return f"M {x_pin:.1f} {y_row:.1f} L {x_end:.1f} {y_row:.1f}"
+    x_mid = x_pin + 16
+    bend_x = x_mid + abs(y_row - y_pin) * 0.45
+    return (
+        f"M {x_pin:.1f} {y_pin:.1f} L {x_mid:.1f} {y_pin:.1f} "
+        f"L {bend_x:.1f} {y_row:.1f} L {x_end:.1f} {y_row:.1f}"
+    )
 
 
 def render_svg(
@@ -333,10 +347,14 @@ def render_svg(
     if animate:
         parts.append(
             "<style>"
-            ".pcb-pulse{stroke-dasharray:26 190;animation:pcbFlow 5.6s linear infinite;}"
-            ".pcb-pulse-bus{stroke-dasharray:18 140;animation:pcbFlow 4.2s linear infinite;}"
-            "@keyframes pcbFlow{from{stroke-dashoffset:216;}to{stroke-dashoffset:0;}}"
-            "@media (prefers-reduced-motion: reduce){.pcb-pulse,.pcb-pulse-bus{display:none;}}"
+            ".pcb-pulse-halo{stroke-dasharray:95 1055;animation:pcbHalo 4.8s linear infinite;}"
+            ".pcb-pulse-body{stroke-dasharray:48 1102;animation:pcbBody 4.8s linear infinite;}"
+            ".pcb-pulse-head{stroke-dasharray:12 1138;animation:pcbHead 4.8s linear infinite;}"
+            "@keyframes pcbHalo{from{stroke-dashoffset:95;}to{stroke-dashoffset:-1055;}}"
+            "@keyframes pcbBody{from{stroke-dashoffset:48;}to{stroke-dashoffset:-1102;}}"
+            "@keyframes pcbHead{from{stroke-dashoffset:12;}to{stroke-dashoffset:-1138;}}"
+            "@media (prefers-reduced-motion: reduce){"
+            ".pcb-pulse-halo,.pcb-pulse-body,.pcb-pulse-head{display:none;}}"
             "</style>"
         )
 
@@ -372,6 +390,37 @@ def render_svg(
             f'<text x="{mx:.1f}" y="59" {mono} font-size="10.5" fill="{theme.muted}">{m_name}</text>'
         )
 
+    # Horizontal signal rail tracks for real left-to-right PCB pulses
+    pulse_tracks: list[tuple[int, str, float, float]] = []
+    if animate:
+        for row_idx, delay_s, dur_s in ((1, 0.0, 4.8), (3, 1.8, 5.4), (5, 3.2, 4.6)):
+            d_rail = _build_horizontal_pulse_path(
+                row_idx,
+                num_weeks,
+                ox,
+                oy,
+                step,
+                cell,
+                show_mcu=show_mcu,
+                mcu_x=mcu_x,
+                mcu_y=mcu_y,
+                mcu_size=mcu_size,
+            )
+            pulse_tracks.append((row_idx, d_rail, delay_s, dur_s))
+            if not show_mcu:
+                parts.append(
+                    f'<path d="{d_rail}" fill="none" stroke="{theme.trace}" '
+                    f'stroke-width="1.2" opacity="0.45"/>'
+                )
+            else:
+                x_col0 = ox + cell / 2
+                x_end = ox + max(num_weeks - 1, 0) * step + cell / 2
+                y_row = oy + row_idx * step + cell / 2
+                parts.append(
+                    f'<line x1="{x_col0:.1f}" y1="{y_row:.1f}" x2="{x_end:.1f}" y2="{y_row:.1f}" '
+                    f'stroke="{theme.trace}" stroke-width="1.2" opacity="0.45"/>'
+                )
+
     # Optional QFP MCU chip (U1) + 7 bus traces into the grid rows
     if show_mcu:
         for r in range(7):
@@ -379,20 +428,16 @@ def render_svg(
             x_pin = mcu_x + mcu_size + 7
             y_row = oy + r * step + cell / 2
             x_end = ox + cell / 2
-            x_mid = x_pin + 16
-            bend_x = x_mid + abs(y_row - y_pin) * 0.45
-            d = f"M {x_pin:.1f} {y_pin:.1f} L {x_mid:.1f} {y_pin:.1f} L {bend_x:.1f} {y_row:.1f} L {x_end:.1f} {y_row:.1f}"
+            if abs(y_row - y_pin) < 0.1:
+                d = f"M {x_pin:.1f} {y_row:.1f} L {x_end:.1f} {y_row:.1f}"
+            else:
+                x_mid = x_pin + 16
+                bend_x = x_mid + abs(y_row - y_pin) * 0.45
+                d = f"M {x_pin:.1f} {y_pin:.1f} L {x_mid:.1f} {y_pin:.1f} L {bend_x:.1f} {y_row:.1f} L {x_end:.1f} {y_row:.1f}"
             parts.append(
                 f'<path d="{d}" fill="none" stroke="{theme.trace_active}" stroke-width="1.8" '
                 f'stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>'
             )
-            if animate and r in (1, 3, 5):
-                delay = f"{r * 0.55:.2f}s"
-                parts.append(
-                    f'<path d="{d}" fill="none" stroke="{theme.pulse}" stroke-width="1.8" '
-                    f'stroke-linecap="round" opacity="0.82" class="pcb-pulse-bus" '
-                    f'style="animation-delay:{delay}"/>'
-                )
 
         # Pins on all 4 sides
         for i in range(7):
@@ -445,16 +490,24 @@ def render_svg(
                         f'stroke-width="{2.4 if strong else 1.6}"/>'
                     )
 
-    # Highlight pulse along the REAL longest streak!
-    if animate and len(data.longest_streak_cells) >= 2:
-        streak_path = _build_streak_pulse_path(
-            data.longest_streak_cells, ox, oy, step, cell
-        )
-        if streak_path:
+    # Layered horizontal signal pulses (glow halo + trail + bright head)
+    if animate and pulse_tracks:
+        for _, d_rail, delay_s, dur_s in pulse_tracks:
+            timing = f"animation-duration:{dur_s:.2f}s;animation-delay:{delay_s:.2f}s"
             parts.append(
-                f'<path d="{streak_path}" fill="none" stroke="{theme.pulse}" '
-                f'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" '
-                f'opacity="0.9" class="pcb-pulse"/>'
+                f'<path d="{d_rail}" pathLength="1000" fill="none" stroke="{theme.pulse}" '
+                f'stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" '
+                f'opacity="0.18" class="pcb-pulse-halo" style="{timing}"/>'
+            )
+            parts.append(
+                f'<path d="{d_rail}" pathLength="1000" fill="none" stroke="{theme.pulse}" '
+                f'stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" '
+                f'opacity="0.58" class="pcb-pulse-body" style="{timing}"/>'
+            )
+            parts.append(
+                f'<path d="{d_rail}" pathLength="1000" fill="none" stroke="{theme.pulse}" '
+                f'stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" '
+                f'opacity="0.98" class="pcb-pulse-head" style="{timing}"/>'
             )
 
     # Clean 2-type components + bare via dot for empty days

@@ -39,7 +39,7 @@ inputs:
     required: false
     default: ""
   animate:
-    description: "Enable subtle CSS signal pulse along the longest streak & bus traces"
+    description: "Enable subtle horizontal CSS signal pulses across the PCB traces"
     required: false
     default: "true"
   show_stats_footer:

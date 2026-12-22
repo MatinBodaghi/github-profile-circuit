@@ -14,7 +14,7 @@ Turn your GitHub contribution graph into an animated printed circuit board.
 
 - **Clean & readable at a glance:** empty days render as bare PCB vias, levels 1–2 as two-terminal SMD pads, and levels 3–4 as circular ENIG pads — connected by copper traces.
 - **Optional `U1` QFP chip** on the left routing 7 bus traces into the 53×7 array, with customizable `chip_label`.
-- **Subtle signal pulse** flowing along your **longest contribution streak** (respects `prefers-reduced-motion` and can be disabled).
+- **Horizontal signal pulses** flowing left-to-right from `U1` across the PCB trace rails (respects `prefers-reduced-motion` and can be disabled).
 - **Zero external servers:** outputs `pcb-dark.svg` and `pcb-light.svg` directly inside your repository using Python 3 stdlib only.
 
 ---
@@ -81,7 +81,7 @@ jobs:
 | `out_light` | `dist/pcb-light.svg` | Output path for the light SVG |
 | `show_mcu` | `true` | Render the left `U1` QFP chip and 7 bus traces |
 | `chip_label` | `username` | Short text printed on chip `U1` (max 10 chars) |
-| `animate` | `true` | Subtle CSS signal pulse along the longest streak & bus traces |
+| `animate` | `true` | Subtle horizontal CSS signal pulses flowing left-to-right across the PCB |
 | `show_stats_footer` | `true` | Display `active days · longest streak` on bottom left |
 
 ---
