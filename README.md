@@ -5,9 +5,9 @@
 Turn your GitHub contribution graph into an animated printed circuit board.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./dist/pcb-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./dist/pcb-light.svg" />
-  <img alt="GitHub Profile Circuit live demo" src="./dist/pcb-dark.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MatinBodaghi/github-profile-circuit/main/dist/pcb-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MatinBodaghi/github-profile-circuit/main/dist/pcb-light.svg" />
+  <img alt="GitHub Profile Circuit live demo" src="https://raw.githubusercontent.com/MatinBodaghi/github-profile-circuit/main/dist/pcb-dark.svg" />
 </picture>
 
 ## Why GitHub Profile Circuit?
@@ -44,7 +44,8 @@ jobs:
         with:
           username: ${{ github.repository_owner }}
           chip_label: ${{ github.repository_owner }}
-          # Optional: add a PAT secret with `read:user` to include private contributions
+          # Works out of the box for public contributions (no secrets needed).
+          # Optional: add a PAT secret with `read:user` to include private contributions.
           # github_token: ${{ secrets.PCB_TOKEN }}
 
       - name: Commit generated SVGs
@@ -80,7 +81,7 @@ jobs:
 | `out_dark` | `dist/pcb-dark.svg` | Output path for the dark SVG |
 | `out_light` | `dist/pcb-light.svg` | Output path for the light SVG |
 | `show_mcu` | `true` | Render the left `U1` QFP chip and 7 bus traces |
-| `chip_label` | `username` | Short text printed on chip `U1` (max 10 chars) |
+| `chip_label` | `username` | Short text printed on chip `U1` (first 8 chars if omitted, max 10 chars) |
 | `animate` | `true` | Subtle horizontal CSS signal pulses flowing left-to-right across the PCB |
 | `show_stats_footer` | `true` | Display `active days · longest streak` on bottom left |
 
@@ -88,14 +89,20 @@ jobs:
 
 ## Built-in Themes
 
+**`matte-black`** *(default dark)*
+![matte-black theme](https://raw.githubusercontent.com/MatinBodaghi/github-profile-circuit/main/dist/pcb-dark.svg)
+
+**`silk-cream`** *(default light)*
+![silk-cream theme](https://raw.githubusercontent.com/MatinBodaghi/github-profile-circuit/main/dist/pcb-light.svg)
+
 **`fr4-green`**
-![fr4-green theme](./dist/pcb-fr4-green.svg)
+![fr4-green theme](https://raw.githubusercontent.com/MatinBodaghi/github-profile-circuit/main/dist/pcb-fr4-green.svg)
 
 **`osh-purple`**
-![osh-purple theme](./dist/pcb-osh-purple.svg)
+![osh-purple theme](https://raw.githubusercontent.com/MatinBodaghi/github-profile-circuit/main/dist/pcb-osh-purple.svg)
 
 **`solder-blue`**
-![solder-blue theme](./dist/pcb-solder-blue.svg)
+![solder-blue theme](https://raw.githubusercontent.com/MatinBodaghi/github-profile-circuit/main/dist/pcb-solder-blue.svg)
 
 ---
 
