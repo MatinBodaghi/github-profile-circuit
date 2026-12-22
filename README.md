@@ -123,6 +123,10 @@ Or test offline from a saved GraphQL response:
 python3 pcb_contrib.py --username demo --input-json calendar.json --show-mcu false
 ```
 
+## Contributing
+
+Contributions, bug reports, and new PCB theme ideas are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and theme guidelines, or open an [issue](https://github.com/MatinBodaghi/github-profile-circuit/issues).
+
 ## License
 
 [MIT](LICENSE) — Built by [Matin Bodaghi](https://github.com/MatinBodaghi).

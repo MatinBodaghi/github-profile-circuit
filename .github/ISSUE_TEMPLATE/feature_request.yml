@@ -1,0 +1,31 @@
+name: Theme or feature request
+description: Suggest a new PCB solder-mask theme or a new feature
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Request type
+      options:
+        - New PCB theme
+        - Feature / visual improvement
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Idea details
+      description: Describe the theme or feature you'd like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: palette
+    attributes:
+      label: Color palette (optional, for new themes)
+      description: Share hex colors for board, silkscreen text, pads (levels 0–4), traces, and signal pulse.
+      placeholder: |
+        board: #...
+        silk: #...
+        pulse: #...
+        pads: #..., #..., #..., #..., #...

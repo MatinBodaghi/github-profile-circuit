@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a rendering issue, workflow failure, or unexpected behavior
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Where did you see it?
+      description: Browser/viewer (e.g. Chrome on GitHub README, Safari, VS Code preview) or GitHub Actions runner
+      placeholder: Chrome on github.com/USERNAME
+  - type: textarea
+    id: config
+    attributes:
+      label: Workflow inputs / theme
+      description: Paste the relevant `with:` block from your workflow YAML (never paste tokens or secrets!).
+      render: yaml
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output or screenshot
+      description: Paste any workflow error log or drag a screenshot here.
