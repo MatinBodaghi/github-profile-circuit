@@ -393,7 +393,7 @@ def render_svg(
     # Horizontal signal rail tracks for real left-to-right PCB pulses
     pulse_tracks: list[tuple[int, str, float, float]] = []
     if animate:
-        for row_idx, delay_s, dur_s in ((1, 0.0, 4.8), (3, 1.8, 5.4), (5, 3.2, 4.6)):
+        for row_idx, delay_s, dur_s in ((1, -0.35, 4.8), (3, -1.8, 5.4), (5, -3.2, 4.6)):
             d_rail = _build_horizontal_pulse_path(
                 row_idx,
                 num_weeks,
