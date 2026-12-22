@@ -4,6 +4,10 @@
 
 Turn your GitHub contribution graph into an animated printed circuit board.
 
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-GitHub%20Profile%20Circuit-b8963e?logo=github&logoColor=white&style=flat-square)](https://github.com/marketplace/actions/github-profile-circuit)
+[![Release](https://img.shields.io/github/v/release/MatinBodaghi/github-profile-circuit?style=flat-square&color=2a2d32)](https://github.com/MatinBodaghi/github-profile-circuit/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2a2d32?style=flat-square)](LICENSE)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MatinBodaghi/github-profile-circuit/main/dist/pcb-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MatinBodaghi/github-profile-circuit/main/dist/pcb-light.svg" />
